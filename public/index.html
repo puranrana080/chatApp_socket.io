@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat App-Using socket.io</title>
+    <style>
+      #box1 {
+        border: 1px solid green;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        min-height: 100vh;
+        background-color: rgb(112, 248, 203);
+      }
+      #msgInput {
+        border-radius: 10px;
+        padding: 10px 20px;
+        margin: 10px auto;
+      }
+      #msgBox {
+        border-radius: 20px;
+        width: 90%;
+        max-width: 400px;
+        height: 500px;
+        padding: 10px;
+        overflow-y: auto;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        box-shadow: rgba(0, 0, 0, 0.3) 0px 19px 38px,
+          rgba(0, 0, 0, 0.22) 0px 15px 12px;
+      }
+      #msgBox p {
+        padding: 8px 12px;
+        border-radius: 12px;
+        max-width: 70%;
+        word-wrap: break-word;
+        font-size: 14px;
+      }
+      #msgBox p.self {
+        background: #4a6cf7;
+        color: white;
+        align-self: flex-end;
+      }
+      /* messages from others */
+      #msgBox p.other {
+        background: #e5e5ea;
+        color: black;
+        align-self: flex-start;
+      }
+      #inputBox {
+        margin: 20px auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="box1">
+      <h1>Chat App</h1>
+      <div id="msgBox"></div>
+      <div id="inputBox">
+        <input type="text" id="msgInput" placeholder="Enter a message" />
+        <button type="submit" id="sendBtn">Send</button>
+      </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const socket = io();
+
+      const username = prompt("Enter your name:") || "Anonymous";
+
+      const msgInput = document.getElementById("msgInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const msgBox = document.getElementById("msgBox");
+
+      sendBtn.addEventListener("click", () => {
+        const msg = msgInput.value;
+        if (msg.trim() === "") return;
+        socket.emit("msgFromFrontend", { user: username, msg });
+        msgInput.value = "";
+      });
+
+      socket.on("msgFromBackend", (data) => {
+        const p = document.createElement("p");
+
+        if (data.user === username) {
+          p.classList.add("self");
+          p.textContent = "You: " + data.msg;
+        } else {
+          p.classList.add("other");
+          p.textContent = data.user + ": " + data.msg;
+        }
+        msgBox.appendChild(p);
+        msgBox.scrollTop = msgBox.scrollHeight;
+      });
+    </script>
+  </body>
+</html>
