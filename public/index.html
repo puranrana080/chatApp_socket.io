@@ -23,7 +23,7 @@
         border-radius: 20px;
         width: 90%;
         max-width: 400px;
-        height: 500px;
+        height: 450px;
         padding: 10px;
         overflow-y: auto;
         background: #fff;
@@ -62,11 +62,44 @@
       #inputBox {
         margin: 20px auto;
       }
+      #onlineUsers {
+        width: 150px;
+        box-shadow: rgba(0, 0, 0, 0.09) 0px 2px 1px,
+          rgba(0, 0, 0, 0.09) 0px 4px 2px, rgba(0, 0, 0, 0.09) 0px 8px 4px,
+          rgba(0, 0, 0, 0.09) 0px 16px 8px, rgba(0, 0, 0, 0.09) 0px 32px 16px;
+        border-radius: 10px;
+        background: #f0fff4;
+        padding: 10px;
+        margin-bottom: 5px;
+      }
+      #onlineUsers h4 {
+        margin-top: 0;
+        margin-bottom: 0;
+        text-align: center;
+      }
+      #onlineUsers ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        max-height: 100px;
+        overflow-y: auto;
+      }
+
+      #onlineUsers li {
+        background: #d4edda;
+        margin: 3px 0;
+        border-radius: 6px;
+        text-align: center;
+      }
     </style>
   </head>
   <body>
     <div id="box1">
       <h1>Chat App</h1>
+      <div id="onlineUsers">
+        <h4>Online</h4>
+        <ul id="userList"></ul>
+      </div>
       <div id="msgBox"></div>
       <div id="inputBox">
         <input type="text" id="msgInput" placeholder="Enter a message" />
@@ -81,6 +114,7 @@
       const msgInput = document.getElementById("msgInput");
       const sendBtn = document.getElementById("sendBtn");
       const msgBox = document.getElementById("msgBox");
+      const userList = document.getElementById("userList");
 
       const name = prompt("Enter your name:");
       socket.emit("setName", name);
@@ -106,6 +140,16 @@
         msgBox.appendChild(p);
 
         msgBox.scrollTop = msgBox.scrollHeight;
+      });
+
+      // Update online users list
+      socket.on("updateOnlineUsers", (users) => {
+        userList.innerHTML = "";
+        users.forEach((user) => {
+          const li = document.createElement("li");
+          li.textContent = `🟢 ${user}`;
+          userList.appendChild(li);
+        });
       });
     </script>
   </body>

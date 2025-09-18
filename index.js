@@ -10,6 +10,8 @@ app.use(express.static(path.join(__dirname, "public")));
 
 const io = new Server(server);
 
+let onlineUsers = {};
+
 app.get("/", (req, res) => {
   res.sendFile(path.join("index.html"));
 });
@@ -18,7 +20,10 @@ io.on("connection", (socket) => {
   // When user sends their name
   socket.on("setName", (name) => {
     socket.data.username = name; // store username in socket
+    onlineUsers[socket.id] = name;
+
     io.emit("msgFromBackend", `${name} joined the chat`);
+    io.emit("updateOnlineUsers", Object.values(onlineUsers));
   });
 
   // Handle normal chat message
@@ -30,7 +35,10 @@ io.on("connection", (socket) => {
   // When user disconnects
   socket.on("disconnect", () => {
     const name = socket.data.username || "A user";
+    delete onlineUsers[socket.id];
+
     io.emit("msgFromBackend", `${name} left the chat`);
+    io.emit("updateOnlineUsers", Object.values(onlineUsers));
   });
 });
 
